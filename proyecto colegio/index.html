@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Literatura Griega — Español</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#c9943a;--gold-light:#f0c96a;--gold-dark:#7a5a1a;--marble:#e8dfc8;--cream:#f5ead8;--dark:#06040f;--blue-deep:#08061a;--azure:#1a3a6e;--olympic:#4a90d9}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--dark);cursor:none}
+#cursor{position:fixed;width:40px;height:40px;z-index:99999;pointer-events:none;transform:translate(-50%,-50%);mix-blend-mode:normal}
+#cursor-inner{width:10px;height:10px;background:var(--gold-light);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 16px var(--gold),0 0 30px rgba(240,201,106,0.6);transition:transform 0.08s}
+#cursor-ring{width:36px;height:36px;border:1.5px solid rgba(240,201,106,0.85);border-radius:50%;position:absolute;top:2px;left:2px;transition:transform 0.18s cubic-bezier(0.18,0.89,0.32,1.28),opacity 0.2s,width 0.25s,height 0.25s;box-shadow:0 0 12px rgba(201,148,58,0.4)}
+#cursor-trail{position:fixed;pointer-events:none;z-index:99998}
+body:hover #cursor-ring{opacity:1}
+#bg-canvas,#particle-canvas{position:fixed;inset:0;z-index:0}
+#particle-canvas{z-index:4;pointer-events:none}
+#three-canvas{position:fixed;inset:0;z-index:1;pointer-events:none}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 25%,rgba(0,0,0,0.7)100%),linear-gradient(180deg,rgba(6,4,15,0.7)0%,transparent 20%,transparent 70%,rgba(6,4,15,0.85)100%)}
+#flash{position:fixed;inset:0;z-index:50;pointer-events:none;background:rgba(200,230,255,0);transition:background 0.05s}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:68px;background:linear-gradient(to bottom,rgba(6,4,15,0.95),transparent);border-bottom:1px solid rgba(201,148,58,0.12)}
+.nav-logo{font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--gold-light);letter-spacing:3px;text-shadow:0 0 25px rgba(201,148,58,0.7);animation:fadeDown 1.2s ease both;display:flex;align-items:center;gap:10px}
+.nav-logo svg{width:22px;height:22px}
+.nav-links{display:flex;gap:36px;list-style:none;animation:fadeDown 1.2s 0.15s ease both}
+.nav-links a{font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(232,223,200,0.6);text-decoration:none;transition:all 0.3s;position:relative;padding-bottom:4px}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--gold);transition:width 0.3s}
+.nav-links a:hover{color:var(--gold-light)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-links a.active{color:var(--gold-light)}
+.nav-badge{font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;padding:9px 22px;border:1px solid rgba(201,148,58,0.6);color:var(--gold-light);text-decoration:none;transition:all 0.3s;background:rgba(201,148,58,0.07);animation:fadeDown 1.2s 0.25s ease both;clip-path:polygon(8px 0%,100% 0%,calc(100%-8px)100%,0%100%)}
+.nav-badge:hover{background:rgba(201,148,58,0.2);box-shadow:0 0 25px rgba(201,148,58,0.35)}
+.hero{position:fixed;inset:0;z-index:3;display:flex;align-items:stretch}
+.hero-left{flex:0 0 40%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 56px 56px;animation:fadeLeft 1.4s 0.5s ease both}
+.institution-badge{display:inline-flex;align-items:center;gap:8px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:18px}
+.institution-badge::before{content:'';width:28px;height:1px;background:var(--gold)}
+.side-block{background:linear-gradient(135deg,rgba(201,148,58,0.06),rgba(201,148,58,0.02));border:1px solid rgba(201,148,58,0.18);border-left:2px solid rgba(201,148,58,0.5);padding:18px 22px;margin-bottom:20px;backdrop-filter:blur(4px)}
+.side-block .label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;opacity:0.8}
+.side-block .value{font-family:'IM Fell English',serif;font-style:italic;font-size:15px;color:var(--cream);line-height:1.7}
+.side-block .value strong{font-style:normal;font-family:'Cinzel',serif;color:var(--gold-light);font-size:13px;letter-spacing:2px}
+.anno{font-family:'Cinzel',serif;font-size:9px;letter-spacing:5px;color:rgba(201,148,58,0.4);text-transform:uppercase;margin-top:8px}
+.scroll-hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-family:'Cinzel',serif;font-size:9px;letter-spacing:4px;color:rgba(201,148,58,0.4);text-transform:uppercase;z-index:10;display:flex;flex-direction:column;align-items:center;gap:8px;animation:fadeDown 2s 2s ease both}
+.scroll-arrow{width:1px;height:30px;background:linear-gradient(to bottom,rgba(201,148,58,0.5),transparent);animation:scrollPulse 2s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{opacity:0.3;transform:scaleY(0.7)}50%{opacity:1;transform:scaleY(1)}}
+.hero-right{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:80px 56px 60px 0;text-align:right;animation:fadeRight 1.4s 0.6s ease both}
+.super-title{font-family:'Cinzel',serif;font-size:clamp(9px,1.1vw,13px);letter-spacing:8px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;opacity:0.9;display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.super-title::after{content:'';width:40px;height:1px;background:var(--gold)}
+.main-heading{font-family:'Cinzel Decorative',serif;font-size:clamp(44px,7vw,100px);font-weight:700;line-height:0.9;color:var(--cream);text-shadow:0 0 60px rgba(100,160,255,0.3),0 0 120px rgba(100,160,255,0.1),3px 3px 0 rgba(30,20,80,0.9);margin-bottom:8px;position:relative}
+.main-heading .accent{display:block;font-size:clamp(24px,4vw,58px);color:var(--gold-light);letter-spacing:12px;font-weight:400;text-shadow:0 0 40px rgba(240,201,106,0.5);margin-top:6px;animation:shineText 4s ease-in-out infinite}
+@keyframes shineText{0%,100%{text-shadow:0 0 40px rgba(240,201,106,0.5)}50%{text-shadow:0 0 70px rgba(240,201,106,0.9),0 0 120px rgba(240,201,106,0.3)}}
+.divider-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:22px 0;width:100%}
+.d-line{height:1px;flex:1;max-width:300px;background:linear-gradient(to left,rgba(201,148,58,0.8),transparent)}
+.d-diamond,.d-tri{flex-shrink:0}
+.d-diamond{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 10px var(--gold)}
+.d-tri{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid rgba(201,148,58,0.5)}
+.info-grid{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-bottom:28px}
+.info-item{font-family:'Cinzel',serif;font-size:clamp(9px,0.95vw,11px);letter-spacing:3px;text-transform:uppercase;color:rgba(232,223,200,0.5)}
+.info-item span{color:var(--cream);font-weight:700}
+.cta-btn{display:inline-block;font-family:'Cinzel',serif;font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--dark);background:linear-gradient(135deg,var(--gold-light),var(--gold)50%,var(--gold-dark));padding:15px 44px;text-decoration:none;cursor:none;border:none;transition:all 0.35s;box-shadow:0 4px 35px rgba(201,148,58,0.4),inset 0 1px 0 rgba(255,255,255,0.35);clip-path:polygon(14px 0%,100% 0%,calc(100%-14px)100%,0%100%);position:relative;overflow:hidden}
+.cta-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);transition:left 0.5s}
+.cta-btn:hover::before{left:100%}
+.cta-btn:hover{box-shadow:0 8px 50px rgba(201,148,58,0.65),inset 0 1px 0 rgba(255,255,255,0.45);transform:translateY(-3px)}
+#modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(6,4,15,0.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s}
+#modal-overlay.open{opacity:1;pointer-events:all}
+#modal{background:linear-gradient(145deg,#0d0a1f,#0a0818);border:1px solid rgba(201,148,58,0.3);max-width:680px;width:90%;max-height:80vh;overflow-y:auto;padding:48px;position:relative;box-shadow:0 0 80px rgba(100,150,255,0.15),0 0 30px rgba(201,148,58,0.1);transform:translateY(30px);transition:transform 0.4s}
+#modal-overlay.open #modal{transform:translateY(0)}
+.modal-close{position:absolute;top:18px;right:22px;font-family:'Cinzel',serif;font-size:18px;color:var(--gold);cursor:none;background:none;border:none;transition:all 0.2s}
+.modal-close:hover{color:var(--gold-light);transform:scale(1.2)}
+.modal-title{font-family:'Cinzel Decorative',serif;font-size:22px;color:var(--gold-light);margin-bottom:6px;text-shadow:0 0 20px rgba(201,148,58,0.4)}
+.modal-sub{font-family:'Cinzel',serif;font-size:10px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:28px}
+.modal-content p{font-family:'IM Fell English',serif;font-style:italic;font-size:15px;color:rgba(232,223,200,0.8);line-height:1.9;margin-bottom:20px}
+.modal-content p strong{font-style:normal;color:var(--gold-light)}
+.modal-tabs{display:flex;gap:4px;margin-bottom:24px}
+.modal-tab{font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;padding:8px 16px;border:1px solid rgba(201,148,58,0.25);background:none;color:rgba(232,223,200,0.5);cursor:none;transition:all 0.3s;text-transform:uppercase}
+.modal-tab.active,.modal-tab:hover{background:rgba(201,148,58,0.12);color:var(--gold-light);border-color:rgba(201,148,58,0.5)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.corner{position:fixed;z-index:6;pointer-events:none}
+.corner-tl{top:68px;left:0}
+.corner-tr{top:68px;right:0;transform:scaleX(-1)}
+.corner-bl{bottom:0;left:0;transform:scaleY(-1)}
+.corner-br{bottom:0;right:0;transform:scale(-1,-1)}
+.torch-wrap{position:fixed;z-index:5;display:flex;flex-direction:column;align-items:center}
+.torch-l{left:16px;top:50%;transform:translateY(-50%)}
+.torch-r{right:16px;top:50%;transform:translateY(-50%)}
+.flame-box{width:30px;height:46px;position:relative;margin-bottom:-6px}
+.fi{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:16px;height:30px;background:radial-gradient(ellipse at bottom,#fff5c0,#ffcc00 30%,#ff7700 72%,transparent);border-radius:50% 50% 28% 28%;animation:fi 0.13s ease-in-out infinite alternate;filter:blur(0.6px)}
+.fo{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:28px;height:44px;background:radial-gradient(ellipse at bottom,#ffcc0033,#ff550022 60%,transparent);border-radius:50% 50% 28% 28%;animation:fo 0.19s ease-in-out infinite alternate}
+.tglow{position:absolute;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#ffaa0018,transparent 70%);top:-32px;left:50%;transform:translateX(-50%);animation:tg 1.2s ease-in-out infinite alternate}
+@keyframes fi{from{transform:translateX(-50%) scaleX(1)}to{transform:translateX(-44%) scaleX(0.82) scaleY(1.12)}}
+@keyframes fo{from{transform:translateX(-50%) scaleX(1)}to{transform:translateX(-56%) scaleX(1.14) scaleY(0.92)}}
+@keyframes tg{from{opacity:0.4;transform:translateX(-50%) scale(1)}to{opacity:0.9;transform:translateX(-50%) scale(1.25)}}
+.tbody{width:12px;height:58px;background:linear-gradient(to bottom,#9B6B3C,#6a3e20,#3e2010);border-radius:2px 2px 5px 5px;border:1px solid #3a1a08;position:relative}
+.tbody::after{content:'';position:absolute;top:0;left:2px;width:3px;height:100%;background:rgba(255,255,255,0.1);border-radius:2px}
+.parallax-deco{position:fixed;pointer-events:none;z-index:3;transition:transform 0.1s linear}
+.hover-card{position:fixed;background:rgba(10,8,24,0.95);border:1px solid rgba(201,148,58,0.35);padding:16px 20px;pointer-events:none;z-index:80;opacity:0;transition:opacity 0.25s;max-width:220px;backdrop-filter:blur(8px)}
+.hover-card.show{opacity:1}
+.hover-card h4{font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:var(--gold-light);margin-bottom:6px}
+.hover-card p{font-family:'IM Fell English',serif;font-style:italic;font-size:12px;color:rgba(232,223,200,0.7);line-height:1.6}
+.bolt{position:fixed;pointer-events:none;z-index:7}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(-35px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeRight{from{opacity:0;transform:translateX(35px)}to{opacity:1;transform:translateX(0)}}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--dark)}
+::-webkit-scrollbar-thumb{background:var(--gold-dark)}
+/* ── LETTER REVEAL ── */
+.letter{display:inline-block;opacity:0;transform:translateY(18px) scale(0.85);animation:letterIn 0.5s cubic-bezier(0.22,1,0.36,1) forwards}
+@keyframes letterIn{to{opacity:1;transform:translateY(0) scale(1)}}
+/* ── MODAL GLOW PULSE ── */
+@keyframes modalPulse{0%,100%{box-shadow:0 0 80px rgba(100,150,255,.15),0 0 30px rgba(201,148,58,.1),0 0 0 1px rgba(201,148,58,.3)}50%{box-shadow:0 0 100px rgba(100,150,255,.25),0 0 60px rgba(201,148,58,.35),0 0 0 1px rgba(240,201,106,.75)}}
+#modal-overlay.open #modal{animation:modalPulse 2.5s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<div id="cursor"><div id="cursor-inner"></div><div id="cursor-ring"></div></div>
+<canvas id="cursor-trail-canvas" style="position:fixed;inset:0;z-index:99997;pointer-events:none;"></canvas>
+<div id="flash"></div>
+<canvas id="bg-canvas"></canvas>
+<canvas id="three-canvas"></canvas>
+<canvas id="particle-canvas"></canvas>
+<div class="vignette"></div>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color:var(--gold)">
+      <path d="M12 2L14 8H20L15.5 11.5L17 18L12 14.5L7 18L8.5 11.5L4 8H10Z" fill="rgba(201,148,58,0.2)" stroke="var(--gold)"/>
+    </svg>
+    Español
+  </div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" data-tip="obras" data-desc="Ilíada, Odisea, Las Obras y los Días">Inicio</a></li>
+    <li><a href="#" data-tip="autores" data-desc="Homero, Hesíodo, Safo, Sófocles">Autores</a></li>
+    <li><a href="#" data-tip="época" data-desc="S. VIII a.C. — período helenístico">Época</a></li>
+    <li><a href="#" data-tip="géneros" data-desc="Épica, Lírica, Drama, Filosofía">Géneros</a></li>
+  </ul>
+  <a href="#" class="nav-badge" id="open-modal">Explorar ↗</a>
+</nav>
+
+<!-- ── CORNER ORNAMENTS ── -->
+<svg class="corner corner-tl" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <path d="M12 12 L12 140 M12 12 L140 12" stroke="#c9943a" stroke-width="1.5" opacity="0.65"/>
+  <path d="M12 12 L60 60" stroke="#c9943a" stroke-width="0.7" opacity="0.35"/>
+  <path d="M35 12 L12 35" stroke="#c9943a" stroke-width="0.5" opacity="0.25"/>
+  <path d="M65 12 L12 65" stroke="#c9943a" stroke-width="0.5" opacity="0.2"/>
+  <circle cx="12" cy="12" r="4.5" fill="#c9943a"/>
+  <circle cx="140" cy="12" r="2.5" fill="#c9943a" opacity="0.45"/>
+  <circle cx="12" cy="140" r="2.5" fill="#c9943a" opacity="0.45"/>
+  <path d="M12 12 L62 12 L12 62 Z" fill="#c9943a" opacity="0.06"/>
+  <g transform="translate(44,44)" opacity="0.45">
+    <circle cx="0" cy="-11" r="5.5" fill="none" stroke="#c9943a" stroke-width="0.8"/>
+    <circle cx="11" cy="0" r="5.5" fill="none" stroke="#c9943a" stroke-width="0.8"/>
+    <circle cx="0" cy="11" r="5.5" fill="none" stroke="#c9943a" stroke-width="0.8"/>
+    <circle cx="-11" cy="0" r="5.5" fill="none" stroke="#c9943a" stroke-width="0.8"/>
+    <circle cx="0" cy="0" r="3.5" fill="#c9943a" opacity="0.65"/>
+  </g>
+  <!-- laurel hint -->
+  <path d="M12 80 Q20 75 24 68 Q28 75 36 80 Q28 82 24 90 Q20 82 12 80Z" fill="rgba(201,148,58,0.12)" stroke="rgba(201,148,58,0.3)" stroke-width="0.6"/>
+</svg>
+<svg class="corner corner-tr" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <path d="M12 12 L12 140 M12 12 L140 12" stroke="#c9943a" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="12" cy="12" r="4.5" fill="#c9943a"/>
+  <circle cx="140" cy="12" r="2.5" fill="#c9943a" opacity="0.45"/>
+  <circle cx="12" cy="140" r="2.5" fill="#c9943a" opacity="0.45"/>
+  <path d="M12 12 L62 12 L12 62 Z" fill="#c9943a" opacity="0.06"/>
+  <g transform="translate(44,44)" opacity="0.45">
+    <circle cx="0" cy="-11" r="5.5" fill="none" stroke="#c9943a" stroke-width="0.8"/>
+    <circle cx="11" cy="0" r="5.5" fill="none" stroke="#c9943a" stroke-width="0.8"/>
+    <circle cx="0" cy="11" r="5.5" fill="none" stroke="#c9943a" stroke-width="0.8"/>
+    <circle cx="-11" cy="0" r="5.5" fill="none" stroke="#c9943a" stroke-width="0.8"/>
+    <circle cx="0" cy="0" r="3.5" fill="#c9943a" opacity="0.65"/>
+  </g>
+  <path d="M12 80 Q20 75 24 68 Q28 75 36 80 Q28 82 24 90 Q20 82 12 80Z" fill="rgba(201,148,58,0.12)" stroke="rgba(201,148,58,0.3)" stroke-width="0.6"/>
+</svg>
+<svg class="corner corner-bl" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <path d="M12 12 L12 140 M12 12 L140 12" stroke="#c9943a" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="12" cy="12" r="4.5" fill="#c9943a"/>
+  <circle cx="140" cy="12" r="2.5" fill="#c9943a" opacity="0.45"/>
+  <circle cx="12" cy="140" r="2.5" fill="#c9943a" opacity="0.45"/>
+</svg>
+<svg class="corner corner-br" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <path d="M12 12 L12 140 M12 12 L140 12" stroke="#c9943a" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="12" cy="12" r="4.5" fill="#c9943a"/>
+  <circle cx="140" cy="12" r="2.5" fill="#c9943a" opacity="0.45"/>
+  <circle cx="12" cy="140" r="2.5" fill="#c9943a" opacity="0.45"/>
+</svg>
+
+<!-- ── TORCHES ── -->
+<div class="torch-wrap torch-l"><div class="flame-box"><div class="tglow"></div><div class="fo"></div><div class="fi"></div></div><div class="tbody"></div></div>
+<div class="torch-wrap torch-r"><div class="flame-box"><div class="tglow"></div><div class="fo"></div><div class="fi"></div></div><div class="tbody"></div></div>
+
+<!-- ── PARALLAX GREEK COLUMN ── -->
+<div class="parallax-deco" id="col-left" style="left:5%;top:15%;opacity:0.06;">
+  <svg width="60" height="280" viewBox="0 0 60 280" fill="none">
+    <rect x="5" y="0" width="50" height="12" rx="1" fill="#c9943a"/>
+    <rect x="12" y="12" width="36" height="240" rx="1" fill="#c9943a"/>
+    <path d="M12 12 Q30 20 48 12" stroke="#c9943a" stroke-width="0.5" fill="none"/>
+    <path d="M12 60 Q30 65 48 60" stroke="#c9943a" stroke-width="0.3" fill="none" opacity="0.4"/>
+    <path d="M12 120 Q30 125 48 120" stroke="#c9943a" stroke-width="0.3" fill="none" opacity="0.4"/>
+    <path d="M12 180 Q30 185 48 180" stroke="#c9943a" stroke-width="0.3" fill="none" opacity="0.4"/>
+    <rect x="5" y="252" width="50" height="14" rx="1" fill="#c9943a"/>
+    <rect x="0" y="266" width="60" height="14" rx="1" fill="#c9943a"/>
+  </svg>
+</div>
+<div class="parallax-deco" id="col-right" style="right:5%;top:15%;opacity:0.06;">
+  <svg width="60" height="280" viewBox="0 0 60 280" fill="none">
+    <rect x="5" y="0" width="50" height="12" rx="1" fill="#c9943a"/>
+    <rect x="12" y="12" width="36" height="240" rx="1" fill="#c9943a"/>
+    <rect x="5" y="252" width="50" height="14" rx="1" fill="#c9943a"/>
+    <rect x="0" y="266" width="60" height="14" rx="1" fill="#c9943a"/>
+  </svg>
+</div>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <!-- LEFT -->
+  <div class="hero-left">
+    <div class="institution-badge">Institución Educativa</div>
+    <div class="side-block">
+      <div class="label">Centro Educativo</div>
+      <div class="value"><strong>I.E. Bicentenario</strong></div>
+    </div>
+    <div class="side-block">
+      <div class="label">Docente</div>
+      <div class="value">Susana Escobar</div>
+    </div>
+    <div class="side-block">
+      <div class="label">Estudiantes</div>
+      <div class="value">
+        Juan José Sepúlveda y Luna<br>
+        Sofía Castro
+      </div>
+    </div>
+    <div class="anno">✦ Anno Domini MMXXVI ✦</div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="hero-right">
+    <div class="super-title">Lengua &amp; Literatura</div>
+    <h1 class="main-heading">
+      Literatura
+      <span class="accent">Griega</span>
+    </h1>
+    <div class="divider-row">
+      <div class="d-tri"></div>
+      <div class="d-diamond"></div>
+      <div class="d-line"></div>
+      <div class="d-diamond"></div>
+    </div>
+    <div class="info-grid">
+      <div class="info-item">Materia: <span>Español</span></div>
+      <div class="info-item">Grado: <span>11-2</span></div>
+      <div class="info-item">Año: <span>2026</span></div>
+    </div>
+    <a href="#" class="cta-btn" id="open-modal2">⚡ Explorar la Época</a>
+  </div>
+</div>
+
+<div class="scroll-hint"><span>Desplaza</span><div class="scroll-arrow"></div></div>
+
+<!-- ── HOVER CARD ── -->
+<div class="hover-card" id="hover-card"><h4 id="hc-title"></h4><p id="hc-desc"></p></div>
+
+<!-- ── MODAL ── -->
+<div id="modal-overlay">
+  <div id="modal">
+    <button class="modal-close" id="modal-close-btn">✕</button>
+    <div class="modal-title">Literatura Griega</div>
+    <div class="modal-sub">✦ El origen de la palabra ✦</div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-tab="intro">Introducción</button>
+      <button class="modal-tab" data-tab="epica">Épica</button>
+      <button class="modal-tab" data-tab="drama">Drama</button>
+      <button class="modal-tab" data-tab="lirica">Lírica</button>
+    </div>
+    <div class="modal-content">
+      <div class="tab-pane active" id="tab-intro">
+        <p>La <strong>Literatura Griega</strong> es considerada la madre de toda la literatura occidental. Surgió en las costas del mar Egeo hace más de 2.800 años y dio origen a géneros como la épica, la tragedia, la comedia y la lírica.</p>
+        <p>Los griegos creían que el arte era un regalo de las <strong>Musas</strong>, nueve diosas hijas de Zeus y Mnemósine, que inspiraban a poetas, músicos y filósofos desde el monte Helicón.</p>
+        <p>Sus obras no solo entretuvieron: fueron el primer intento de la humanidad de <strong>comprender el mundo, los dioses y la condición humana</strong> a través del lenguaje escrito.</p>
+      </div>
+      <div class="tab-pane" id="tab-epica">
+        <p>La <strong>poesía épica</strong> es el género más antiguo de la literatura griega. Narra hazañas heroicas en versos largos llamados hexámetros dactílicos.</p>
+        <p><strong>Homero</strong> es su máximo exponente. La <em>Ilíada</em> relata los últimos días de la Guerra de Troya; la <em>Odisea</em>, el viaje de regreso de Odiseo. Ambas obras tienen más de 15.000 versos y fueron transmitidas oralmente durante siglos antes de escribirse.</p>
+        <p><strong>Hesíodo</strong> escribió la <em>Teogonía</em>, el origen de los dioses, y <em>Los trabajos y los días</em>, un poema sobre la vida campesina y la justicia divina.</p>
+      </div>
+      <div class="tab-pane" id="tab-drama">
+        <p>El <strong>teatro griego</strong> nació en Atenas durante el siglo V a.C. como parte de festivales religiosos en honor a Dioniso. Los actores usaban máscaras y el coro comentaba la acción.</p>
+        <p><strong>Esquilo</strong> introdujo el segundo actor; <strong>Sófocles</strong> añadió el tercero y escribió <em>Edipo Rey</em>, considerada por Aristóteles la tragedia perfecta; <strong>Eurípides</strong> humanizó a los personajes con <em>Medea</em> e <em>Hipólito</em>.</p>
+        <p>La <strong>comedia</strong> fue desarrollada por <strong>Aristófanes</strong>, quien satirizaba la política ateniense con obras como <em>Las nubes</em> y <em>La paz</em>.</p>
+      </div>
+      <div class="tab-pane" id="tab-lirica">
+        <p>La <strong>poesía lírica</strong> griega expresaba emociones personales y era cantada acompañada de lira. A diferencia de la épica, hablaba del amor, el dolor y la alegría individuales.</p>
+        <p><strong>Safo de Lesbos</strong> fue la poeta más célebre de la antigüedad; Platón la llamó "la décima Musa". Sus poemas sobre el amor y la belleza sobreviven en fragmentos preciosos.</p>
+        <p><strong>Píndaro</strong> compuso odas triunfales para los vencedores de los Juegos Olímpicos, conectando la victoria humana con la gloria divina.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ── SHORTCUTS ──
+const $=id=>document.getElementById(id),$$=s=>[...document.querySelectorAll(s)];
+const W=()=>innerWidth,H=()=>innerHeight;
+
+// ── CURSOR ──
+const cursorEl=$('cursor'),cursorInner=$('cursor-inner'),cursorRingEl=$('cursor-ring');
+let cX=W()/2,cY=H()/2;
+document.addEventListener('mousemove',e=>{cX=e.clientX;cY=e.clientY});
+(function cursorLoop(){cursorEl.style.left=cX+'px';cursorEl.style.top=cY+'px';requestAnimationFrame(cursorLoop)})();
+$$('a,button,.cta-btn,.nav-badge,.modal-tab').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursorRingEl.style.cssText+=';width:60px;height:60px;border-color:rgba(240,201,106,1)';cursorInner.style.transform='translate(-50%,-50%) scale(1.8)'});
+  el.addEventListener('mouseleave',()=>{cursorRingEl.style.cssText+=';width:36px;height:36px;border-color:rgba(240,201,106,0.85)';cursorInner.style.transform='translate(-50%,-50%) scale(1)'});
+});
+
+// ── #1 ESTELA DEL CURSOR (cola de puntos dorados) ──
+// Dibuja puntitos dorados que van desapareciendo donde pasa el ratón
+const trailC=$('cursor-trail-canvas'),trailCtx=trailC.getContext('2d');
+trailC.width=W();trailC.height=H();
+window.addEventListener('resize',()=>{trailC.width=W();trailC.height=H()});
+const trail=[];
+document.addEventListener('mousemove',e=>trail.push({x:e.clientX,y:e.clientY,life:1}));
+(function trailLoop(){
+  trailCtx.clearRect(0,0,trailC.width,trailC.height);
+  for(let i=trail.length-1;i>=0;i--){
+    const p=trail[i];p.life-=0.045;
+    if(p.life<=0){trail.splice(i,1);continue;}
+    trailCtx.globalAlpha=p.life*0.55;
+    trailCtx.fillStyle=`hsl(${42+i*1.5},90%,${55+p.life*20}%)`;
+    trailCtx.shadowBlur=10;trailCtx.shadowColor='#f0c96a';
+    trailCtx.beginPath();trailCtx.arc(p.x,p.y,p.life*5,0,Math.PI*2);trailCtx.fill();
+  }
+  trailCtx.globalAlpha=1;trailCtx.shadowBlur=0;
+  requestAnimationFrame(trailLoop);
+})();
+
+// ── #2 LETRAS UNA POR UNA en el título principal ──
+// Divide "Literatura" en letras individuales y las anima con delay escalonado
+const heading=$('main-heading');
+if(heading){
+  let idx=0;
+  heading.childNodes.forEach(node=>{
+    if(node.nodeType===3&&node.textContent.trim()){
+      const wrap=document.createElement('span');
+      wrap.style.display='inline-block';
+      [...node.textContent.trim()].forEach(ch=>{
+        const l=document.createElement('span');
+        l.className='letter';
+        l.textContent=ch;
+        l.style.animationDelay=(0.8+idx*0.07)+'s';
+        wrap.appendChild(l);idx++;
+      });
+      heading.replaceChild(wrap,node);
+    }
+  });
+}
+
+
+// ── THREE.JS 3D INTERACTIVO ──
+const initThreeJS=()=>{
+  const canvas = document.getElementById('three-canvas');
+  if(!canvas)return;
+  const R=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  R.setSize(W(),H());R.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,W()/H(),.1,100);
+  cam.position.z=16;
+  const addPL=(c,i,d,x,y,z)=>{const l=new THREE.PointLight(c,i,d);if(x!=null)l.position.set(x,y,z);scene.add(l);return l};
+  scene.add(new THREE.AmbientLight(0xffffff,.5));
+  const dl=new THREE.DirectionalLight(0xffdf80,2.5);dl.position.set(5,10,7);scene.add(dl);
+  addPL(0x4a90d9,6,35,-8,-5,5);addPL(0xffaa00,6,35,8,3,5);
+  const mL=addPL(0xffd060,8,20);
+
+  const gold=()=>new THREE.MeshPhysicalMaterial({color:0xe6b345,metalness:1,roughness:.1,clearcoat:1,clearcoatRoughness:.1,reflectivity:1});
+  const defs=[[new THREE.IcosahedronGeometry(1.7,0),[-6.5,2,-1],.005,.008],[new THREE.DodecahedronGeometry(2.3,0),[7,2.5,-5],-.004,.006],[new THREE.OctahedronGeometry(1.3,0),[4.5,-3,.5],.009,-.005],[new THREE.TetrahedronGeometry(1.5,0),[-5,-2.5,1.5],-.006,-.009],[new THREE.IcosahedronGeometry(.9,0),[0,4,-3],.007,.004]];
+  const shapes=defs.map(([geo,pos,rx,ry])=>{const mesh=new THREE.Mesh(geo,gold());mesh.position.set(...pos);scene.add(mesh);return{mesh,rx,ry,origPos:pos,scale:1,targetScale:1}});
+  const pArr=new Float32Array(900).map(()=>(Math.random()-.5)*40),pGeo=new THREE.BufferGeometry();
+  pGeo.setAttribute('position',new THREE.BufferAttribute(pArr,3));
+  const particles=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xc9943a,size:.06,transparent:true,opacity:.5}));
+  scene.add(particles);
+  const ray=new THREE.Raycaster(),m2=new THREE.Vector2(),meshes=shapes.map(s=>s.mesh);
+  let mNX=0,mNY=0;
+  document.addEventListener('mousemove',e=>{mNX=m2.x=(e.clientX/W())*2-1;mNY=m2.y=-(e.clientY/H())*2+1;mL.position.set(mNX*12,mNY*7,6)});
+  document.addEventListener('click',e=>{ray.setFromCamera(m2,cam);const hit=ray.intersectObjects(meshes)[0];if(!hit)return;const s=shapes.find(s=>s.mesh===hit.object);if(!s)return;s.targetScale=1.6;s.mesh.material.emissive=new THREE.Color(0xffdd00);s.mesh.material.emissiveIntensity=1.5;setTimeout(()=>{s.targetScale=1;s.mesh.material.emissiveIntensity=0},500);for(let i=0;i<18;i++){const ep=new THREE.Mesh(new THREE.SphereGeometry(.06,4,4),new THREE.MeshBasicMaterial({color:[0xffdd00,0xff8800,0xffffff][i%3]}));ep.position.copy(hit.point);scene.add(ep);const vx=(Math.random()-.5)*.25,vy=(Math.random()-.5)*.25,vz=(Math.random()-.5)*.25;let life=1;(function tick(){life-=.04;ep.position.x+=vx;ep.position.y+=vy;ep.position.z+=vz;ep.scale.setScalar(life);life>0?requestAnimationFrame(tick):scene.remove(ep)})()}});
+
+  const clock=new THREE.Clock();
+  (function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
+    cam.position.x+=(mNX*2.5-cam.position.x)*.025;cam.position.y+=(mNY*2-cam.position.y)*.025;cam.lookAt(0,0,0);
+    ray.setFromCamera(m2,cam);const hov=ray.intersectObjects(meshes)[0]?.object;
+    shapes.forEach((s,i)=>{s.mesh.rotation.x+=s.rx;s.mesh.rotation.y+=s.ry;s.mesh.position.y=s.origPos[1]+Math.sin(t*1.2+i*1.3)*.35;s.targetScale=s.mesh===hov?1.18:1;s.scale+=(s.targetScale-s.scale)*.1;s.mesh.scale.setScalar(s.scale);s.mesh.material.emissiveIntensity=s.mesh===hov?.35+.15*Math.sin(t*6):0;if(s.mesh===hov)s.mesh.material.emissive=new THREE.Color(0xffcc44)});
+    particles.rotation.y=t*.04;R.render(scene,cam);
+  })();
+  window.addEventListener('resize',()=>{cam.aspect=W()/H();cam.updateProjectionMatrix();R.setSize(W(),H())});
+};initThreeJS();
+
+// ── UI ──
+const hC=$('hover-card'),hT=$('hc-title'),hD=$('hc-desc');
+$$('.nav-links a').forEach(a=>{a.addEventListener('mouseenter',()=>{hT.textContent=a.dataset.tip||'';hD.textContent=a.dataset.desc||'';hC.classList.add('show')});a.addEventListener('mousemove',e=>{hC.style.left=e.clientX+16+'px';hC.style.top=e.clientY+16+'px'});a.addEventListener('mouseleave',()=>hC.classList.remove('show'))});
+document.addEventListener('mousemove',e=>{const xf=(e.clientX/W()-.5)*2,yf=(e.clientY/H()-.5)*2;$('col-left').style.transform=`translate(${xf*-18}px,${yf*-10}px)`;$('col-right').style.transform=`translate(${xf*18}px,${yf*-10}px)`});
+const ov=$('modal-overlay'),openM=()=>ov.classList.add('open'),closeM=()=>ov.classList.remove('open');
+[$('open-modal'),$('open-modal2')].forEach(el=>el.addEventListener('click',e=>{e.preventDefault();openM()}));
+$('modal-close-btn').addEventListener('click',closeM);ov.addEventListener('click',e=>{if(e.target===ov)closeM()});
+$$('.modal-tab').forEach(btn=>btn.addEventListener('click',()=>{$$('.modal-tab').forEach(b=>b.classList.remove('active'));$$('.tab-pane').forEach(p=>p.classList.remove('active'));btn.classList.add('active');$('tab-'+btn.dataset.tab).classList.add('active')}));
+// ── CANVAS BG ──
+const bgC=$('bg-canvas'),bgCtx=bgC.getContext('2d'),pC=$('particle-canvas'),pCtx=pC.getContext('2d');
+const rsz=()=>{bgC.width=pC.width=W();bgC.height=pC.height=H()};rsz();window.addEventListener('resize',rsz);
+const cStop=(g,...stops)=>stops.forEach(([o,c])=>g.addColorStop(o,c));
+const stars=Array.from({length:200},()=>({x:Math.random(),y:Math.random()*.7,r:Math.random()*1.4+.15,a:Math.random()*.75+.1,tw:Math.random()*Math.PI*2,sp:Math.random()*.02+.003,blue:Math.random()>.7}));
+const shooters=[];
+setInterval(()=>shooters.push({x:Math.random()*W()*.6+W()*.2,y:Math.random()*H()*.3,vx:(Math.random()-.3)*8+4,vy:Math.random()*3+1.5,life:1,decay:.025+Math.random()*.02}),3500);
+function drawBg(t){const w=bgC.width,h=bgC.height,X=bgCtx,mx=w*.78,my=h*.2;
+  const sky=X.createLinearGradient(0,0,0,h);cStop(sky,[0,'#02010e'],[.3,'#08051e'],[.62,'#12080a'],[1,'#080405']);X.fillStyle=sky;X.fillRect(0,0,w,h);
+  const halo=X.createRadialGradient(mx,my,0,mx,my,140);cStop(halo,[0,'rgba(180,210,255,.15)'],[.4,'rgba(150,180,255,.05)'],[1,'transparent']);X.fillStyle=halo;X.beginPath();X.arc(mx,my,140,0,Math.PI*2);X.fill();
+  const mg=X.createRadialGradient(mx-8,my-8,2,mx,my,48);cStop(mg,[0,'#fefcf0'],[.3,'#eeeacc'],[.75,'#c8c090'],[1,'#c8c09000']);X.fillStyle=mg;X.beginPath();X.arc(mx,my,48,0,Math.PI*2);X.fill();
+  stars.forEach(s=>{s.tw+=s.sp;X.globalAlpha=s.a*(.4+.6*Math.sin(s.tw));X.fillStyle=s.blue?'#c0d8ff':'#fffae8';X.beginPath();X.arc(s.x*w,s.y*h,s.r,0,Math.PI*2);X.fill()});X.globalAlpha=1;
+  for(let i=shooters.length-1;i>=0;i--){const sh=shooters[i],gr=X.createLinearGradient(sh.x,sh.y,sh.x-sh.vx*8,sh.y-sh.vy*8);gr.addColorStop(0,'#fff');gr.addColorStop(1,'transparent');X.save();X.globalAlpha=sh.life*.8;X.strokeStyle=gr;X.lineWidth=1.5;X.beginPath();X.moveTo(sh.x,sh.y);X.lineTo(sh.x-sh.vx*8,sh.y-sh.vy*8);X.stroke();X.restore();sh.x+=sh.vx;sh.y+=sh.vy;sh.life-=sh.decay;if(sh.life<=0)shooters.splice(i,1)}
+  const hg=X.createLinearGradient(0,h*.6,0,h*.76);cStop(hg,[0,'rgba(0,0,0,0)'],[.45,'rgba(120,50,10,.2)'],[1,'rgba(60,20,5,0)']);X.fillStyle=hg;X.fillRect(0,h*.6,w,h*.16);drawTemple(w,h)}
+function drawTemple(w,h){const b=h*.7,X=bgCtx,cS=w*.34,cE=w*.66,cW=(cE-cS)/9;X.fillStyle='#06040f';X.beginPath();X.moveTo(0,h);X.lineTo(0,b+8);X.quadraticCurveTo(w*.04,b-20,w*.1,b+8);tower(w*.08,b-60,36,68,8);X.lineTo(w*.22,b+8);X.lineTo(w*.22,b-14);merlons(w*.22,b-14,w*.32,b-26,4);X.lineTo(w*.32,b+8);X.lineTo(w*.36,b+8);X.lineTo(w*.36,b-4);X.lineTo(w*.35,b-4);X.lineTo(w*.35,b-10);X.lineTo(w*.34,b-10);X.lineTo(cS,b-18);for(let i=0;i<8;i++){X.lineTo(cS+i*cW,b-18);X.lineTo(cS+i*cW,b-95);X.lineTo(cS+i*cW+cW*.35,b-95);X.lineTo(cS+i*cW+cW*.35,b-18);X.lineTo(cS+(i+1)*cW,b-18)}X.lineTo(cE,b-18);X.lineTo(cE,b-95);X.lineTo(cE+4,b-95);X.lineTo(cE+4,b-106);X.lineTo(w*.5,b-140);X.lineTo(cS-4,b-106);X.lineTo(cS-4,b-95);X.lineTo(cS,b-95);X.lineTo(cS,b-18);X.lineTo(w*.66,b-18);X.lineTo(w*.66,b-10);X.lineTo(w*.655,b-10);X.lineTo(w*.655,b-4);X.lineTo(w*.64,b-4);X.lineTo(w*.64,b+8);X.lineTo(w*.68,b+8);X.lineTo(w*.68,b-14);merlons(w*.68,b-14,w*.78,b-26,4);X.lineTo(w*.78,b+8);tower(w*.8,b-55,38,63,9);X.lineTo(w*.88,b+8);X.quadraticCurveTo(w*.94,b-15,w,b+8);X.lineTo(w,h);X.closePath();X.fill()}
+function tower(x,y,wd,h2,mW){const X=bgCtx;X.lineTo(x,y+h2);X.lineTo(x,y+mW);X.lineTo(x+mW,y+mW);X.lineTo(x+mW,y);X.lineTo(x+mW*2.2,y);X.lineTo(x+mW*2.2,y+mW);X.lineTo(x+wd-mW,y+mW);X.lineTo(x+wd-mW,y);X.lineTo(x+wd,y);X.lineTo(x+wd,y+mW);X.lineTo(x+wd,y+h2)}
+function merlons(x,y,eX,yT,cnt){const X=bgCtx,sW=(eX-x)/(cnt*2);for(let i=0;i<cnt;i++){const bx=x+i*sW*2;X.lineTo(bx,y);X.lineTo(bx,yT);X.lineTo(bx+sW,yT);X.lineTo(bx+sW,y)}X.lineTo(eX,y)}
+const embers=Array.from({length:80},()=>({x:Math.random()*W(),y:Math.random()*H(),r:Math.random()*1.6+.2,vx:(Math.random()-.5)*.4,vy:-(Math.random()*.65+.12),a:Math.random(),ad:(Math.random()-.5)*.011,col:['#ffcc00','#ff8800','#4488ff','#88aaff'][Math.floor(Math.random()*4)]}));
+let lT=0,t=0;const flash=$('flash');
+const trigLightning=()=>{flash.style.background='rgba(180,220,255,.12)';setTimeout(()=>flash.style.background='rgba(180,220,255,0)',80);setTimeout(()=>{flash.style.background='rgba(180,220,255,.08)';setTimeout(()=>flash.style.background='rgba(180,220,255,0)',60)},140)};
+(function loop(){t+=.012;bgCtx.clearRect(0,0,bgC.width,bgC.height);drawBg(t);if((lT+=.012)>12+Math.random()*8){trigLightning();lT=0}pCtx.clearRect(0,0,pC.width,pC.height);embers.forEach(e=>{e.x+=e.vx+Math.sin(t+e.y*.007)*.3;e.y+=e.vy;e.a+=e.ad;if(e.a<=0||e.a>=1)e.ad*=-1;if(e.y<-10){e.y=pC.height+5;e.x=Math.random()*pC.width}pCtx.save();pCtx.globalAlpha=Math.max(0,e.a*.6);pCtx.fillStyle=e.col;pCtx.shadowBlur=6;pCtx.shadowColor=e.col;pCtx.beginPath();pCtx.arc(e.x,e.y,e.r,0,Math.PI*2);pCtx.fill();pCtx.restore()});requestAnimationFrame(loop)})();
+document.addEventListener('click',e=>{if(e.target.closest('#modal-overlay')||e.target.closest('nav a')||e.target.closest('.cta-btn'))return;const d=document.createElement('div');d.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:4px;height:4px;border-radius:50%;border:1px solid rgba(201,148,58,.7);transform:translate(-50%,-50%);pointer-events:none;z-index:9998;animation:rippleOut .7s ease-out forwards`;const s=document.createElement('style');s.textContent='@keyframes rippleOut{to{width:80px;height:80px;opacity:0;border-color:rgba(201,148,58,0)}}';document.head.appendChild(s);document.body.appendChild(d);setTimeout(()=>d.remove(),800)});
+</script>
+</body>
+</html>
